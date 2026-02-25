@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiLLM Weighted Council</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+</head>
+
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav glass">
+        <div class="nav-brand">
+            <h1 class="logo" style="font-size: 22px;">Multi<span>LLM</span></h1>
+        </div>
+        <div class="nav-tabs">
+            <a href="/static/index.html" class="nav-tab active">🛡️ Standard Debate</a>
+            <a href="/static/rag.html" class="nav-tab">📚 Regulatory RAG QA</a>
+            <a href="/static/assessor.html" class="nav-tab">⚖️ Expert Assessor</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <p class="subtitle" style="margin-top: 0;">Weighted Debate</p>
+
+            <div class="ollama-status-container" style="margin-top: 20px;">
+                <div class="ollama-status-header">
+                    <span>Ollama Status:</span>
+                    <span id="ollamaStatusText" class="status-offline">Checking...</span>
+                </div>
+                <button id="btnToggleOllama" class="btn secondary btn-small">
+                    Restart Ollama
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <h3>1. Select Models</h3>
+                <div class="model-list" id="modelList">
+                    <div class="loading-spinner" id="modelsLoading"></div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>2. Define Scenario</h3>
+                <select id="presetScenario" class="glass-input">
+                    <option value="">-- Choose a Preset Scenario --</option>
+                    <option
+                        value="Scenario: A critical legacy production server has a high-severity RCE vulnerability. Patching requires a reboot and 2 hours of downtime. A Virtual Patch (IPS rule) is available but might block 5% of legitimate traffic. Compare 'Emergency Patching' vs. 'Virtual Patching'. What is the best course of action?">
+                        Emergency Patching vs Virtual Patching</option>
+                    <option
+                        value="Scenario: A startup needs to secure user logins. Option A is SMS 2FA (cheap, high user adoption). Option B is Hardware Keys/FIDO2 (expensive, low adoption, phishing-resistant). Compare SMS 2FA vs. Hardware Keys. Which should they choose for a high-risk admin portal vs. standard users?">
+                        SMS 2FA vs Hardware Keys</option>
+                    <option
+                        value="Scenario: An organization is migrating a legacy app to the cloud. Strategy A: Rehost (Lift & Shift) - fast, low code change, but inherits technical debt. Strategy B: Refactor (Cloud-Native) - slow, expensive, but scalable and cheaper to run. Compare Rehost vs. Refactor. What is the best approach for a mission-critical app with variable load?">
+                        Rehost vs Refactor Migration</option>
+                </select>
+                <p class="text-center text-sm">Or enter a custom prompt below:</p>
+                <textarea id="customQuestion" class="glass-input" rows="4"
+                    placeholder="Describe your complex security scenario here..."></textarea>
+            </div>
+
+            <button id="btnStartPhaseA" class="btn primary glowing glow-btn" disabled>
+                <span>Initiate Phase A Council</span>
+            </button>
+            <p id="errorMsg" class="error-msg"></p>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- Output Header -->
+            <header class="content-header glass">
+                <div id="statusIndicator">
+                    <span class="pulse-dot"></span>
+                    <h2 id="currentPhaseLabel">Awaiting Scenario</h2>
+                </div>
+                <div class="round-actions hidden" id="roundActions">
+                    <button id="btnNextRound" class="btn secondary">Run Next Debate Round</button>
+                    <button id="btnFinalConsensus" class="btn primary glow-btn">Generate Final Consensus</button>
+                </div>
+            </header>
+
+            <!-- Loading overlay -->
+            <div id="loaderOverlay" class="loader-overlay hidden glass">
+                <div class="cube-loader">
+                    <div class="cube">
+                        <div class="cube-inner"></div>
+                    </div>
+                </div>
+                <p id="loaderText">Processing...</p>
+            </div>
+
+            <!-- Debate Feed -->
+            <div class="debate-feed" id="debateFeed">
+                <!-- Welcome Message Empty State -->
+                <div class="empty-state">
+                    <div class="icon-placeholder">🤖</div>
+                    <h2>Welcome to the Executive Council</h2>
+                    <p>Select your models and define a scenario to begin the weighted AI debate.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

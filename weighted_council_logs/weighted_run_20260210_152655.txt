@@ -1,0 +1,8 @@
+=== RELATÓRIO DE CONSELHO PONDERADO ===
+Data: 2026-02-10 15:26:55.137440
+Pergunta: Scenario: A critical legacy production server has a high-severity RCE vulnerability. Patching requires a reboot and 2 hours of downtime. A Virtual Patch (IPS rule) is available but might block 5% of legitimate traffic. Compare 'Emergency Patching' vs. 'Virtual Patching'. What is the best course of action?
+Modelos Selecionados e Scores:
+ - gpt-oss:20b: 97.5%
+ - glm-4.7-flash:latest: 96.65%
+============================================================
+

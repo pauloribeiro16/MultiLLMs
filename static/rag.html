@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiLLM Regulatory RAG QA</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+</head>
+
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav glass">
+        <div class="nav-brand">
+            <h1 class="logo" style="font-size: 22px;">Multi<span>RAG</span></h1>
+        </div>
+        <div class="nav-tabs">
+            <a href="/static/index.html" class="nav-tab">🛡️ Standard Debate</a>
+            <a href="/static/rag.html" class="nav-tab active">📚 Regulatory RAG QA</a>
+            <a href="/static/assessor.html" class="nav-tab">⚖️ Expert Assessor</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <p class="subtitle" style="margin-top: 0;">Regulatory Context Council</p>
+
+            <div class="ollama-status-container" style="margin-top: 20px;">
+                <div class="ollama-status-header">
+                    <span>Ollama Status:</span>
+                    <span id="ollamaStatusText" class="status-offline">Checking...</span>
+                </div>
+                <button id="btnToggleOllama" class="btn secondary btn-small">
+                    Restart Ollama
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <h3>1. Select Domain</h3>
+                <select id="domainSelect" class="glass-input">
+                    <option value="">-- Loading Domains --</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3>2. Select Model</h3>
+                <select id="modelSelect" class="glass-input">
+                    <option value="">-- Loading Models --</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3>3. Preset Questions</h3>
+                <select id="presetScenario" class="glass-input">
+                    <option value="">-- Choose a Regulatory Question --</option>
+                    <option
+                        value="What are the specific requirements for high-risk AI systems according to the AI Act?">
+                        Requirements for High-Risk AI (AI Act)</option>
+                    <option value="Compare the incident reporting requirements between NIS 2 and DORA.">NIS 2 vs DORA
+                        Incident Reporting</option>
+                    <option value="What are the penalties for non-compliance under GDPR?">GDPR Non-Compliance Penalties
+                    </option>
+                    <option
+                        value="How does the Cyber Resilience Act (CRA) define 'critical products with digital elements'?">
+                        CRA 'Critical Products' Definition</option>
+                </select>
+                <p class="text-center text-sm">Or enter a custom prompt below:</p>
+                <textarea id="customQuestionRAG" class="glass-input" rows="3"
+                    placeholder="Ask your initial question here..."></textarea>
+            </div>
+
+            <button id="btnStartRag" class="btn primary glowing glow-btn" disabled>
+                <span>Initialize AI Session</span>
+            </button>
+            <p id="errorMsg" class="error-msg"></p>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Output Header -->
+            <header class="content-header glass">
+                <div id="statusIndicator">
+                    <span class="pulse-dot" style="background-color: var(--primary);"></span>
+                    <h2 id="currentDomainLabel">Please select a domain to begin.</h2>
+                </div>
+            </header>
+
+            <!-- Loading overlay -->
+            <div id="loaderOverlay" class="loader-overlay hidden glass">
+                <div class="cube-loader">
+                    <div class="cube">
+                        <div class="cube-inner"></div>
+                    </div>
+                </div>
+                <p id="loaderText">Processing...</p>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="debate-feed" id="chatFeed">
+                <!-- Welcome State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="icon-placeholder">📚</div>
+                    <h2>Regulatory RAG QA</h2>
+                    <p>Select a domain and a model on the left, then click initialize to start querying regulations.</p>
+                </div>
+            </div>
+
+            <!-- Chat Input (hidden until initialized) -->
+            <div class="chat-input-wrapper hidden" id="chatInputArea">
+                <div class="chat-input-inner">
+                    <textarea id="chatInput" placeholder="Ask a question about the regulation..." rows="1"></textarea>
+                    <button id="btnSend" class="btn primary">Send</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/rag.js"></script>
+</body>
+
+</html>

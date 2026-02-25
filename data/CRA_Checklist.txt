@@ -1,0 +1,340 @@
+Developers of non-IMPORTANT software
+Companies developing software not classified as Critical Products or Important Products Class II can self-assess their software compliance with the CRA’s requirements.
+
+You can check Annex III of the Regulation for a list of Important Products and Annex IV for a list of Critical Products.
+
+Companies developing software classified as Important Products Class I who either conform fully  to an harmonised standard or  conform fully  to common specifications or  has a European cybersecurity certification, can also self-assess their compliance with the CRA’s requirements.
+
+⚠️ Software developers of Important Products Class I who have not applied or have applied only in part harmonised standards, common specifications or European cybersecurity certification schemes must undergo a third party assessment (see “Important and Critical software tab”)
+
+In any case, software developers of non-Important Products may choose to undergo the same assessment process as Important and Critical Products, wherein compliance with the CRA is assessed by a notified body. 
+
+Check the Important and Critical software tab to read more on third-party assessment.
+
+Cybersecurity risk assessment
+Search
+ID	Requirement	Reference	Comment	
+1	Software developers shall undertake an assessment of the cybersecurity risks associated with a product with digital elements and take the outcome of that assessment into account during the planning, design, development, production, delivery and maintenance phases of the product with digital elements with a view to minimising cybersecurity risks, preventing incidents and minimising their impact, including in relation to the health and safety of users.	article 13(2)	self-written - to be reviewed by notified body for critical and important products	▢
+2	The cybersecurity risk assessment shall be documented and updated as appropriate during a support period to be determined in accordance with paragraph 8 of this Article. That cybersecurity risk assessment shall comprise at least an analysis of cybersecurity risks based on the intended purpose and reasonably foreseeable use, as well as the conditions of use, of the product with digital elements, such as the operational environment or the assets to be protected, taking into account the length of time the product is expected to be in use. The cybersecurity risk assessment shall indicate whether and, if so in what manner, the security requirements set out in Part I, point (2), of Annex I are applicable to the relevant product with digital elements and how those requirements are implemented as informed by the cybersecurity risk assessment. It shall also indicate how the software developer is to apply Part I, point (1), of Annex I and the vulnerability handling requirements set out in Part II of Annex I.	Article 13(3)	self-written - to be reviewed by notified body for critical and important products	▢
+3	When placing a product with digital elements on the market, the software developer shall include the cybersecurity risk assessment in the technical documentation. For products with digital elements which are also subject to other Union legal acts, the cybersecurity risk assessment may be part of the risk assessment required by those Union legal acts. Where certain essential cybersecurity requirements are not applicable to the product with digital elements, the software developer shall include a clear justification to that effect in that technical documentation.	Article 13(4)	self-written - to be reviewed by notified body for critical and important products	▢
+4	The software developer shall systematically document, in a manner that is proportionate to the nature and the cybersecurity risks, relevant cybersecurity aspects concerning the products with digital elements, including vulnerabilities of which they become aware and any relevant information provided by third parties, and shall, where applicable, update the cybersecurity risk assessment of the products	Article 13(7)	self-written - to be reviewed by notified body for critical and important products	▢
+General requirements
+Search
+ID	Requirement	Reference	Comment	Check
+2	On the basis of the cybersecurity risk assessment referred to in Article 13(2) and where applicable, products with digital elements shall:	Annex I, Part 1 §2	'-	
+3	
+(a) be made available on the market without known exploitable vulnerabilities;
+
+Annex I, Part 1 §2a	Self-assessment	
+4	
+(b) be made available on the market with a secure by default configuration, unless otherwise agreed between manufacturer and business user in relation to a tailor-made product with digital elements, including the possibility to reset the product to its original state;
+
+Annex I, Part 1 §2b	Self-assessment	
+5	
+(c) ensure that vulnerabilities can be addressed through security updates, including, where applicable, through automatic security updates that are installed within an appropriate timeframe enabled as a default setting, with a clear and easy-to-use opt- out mechanism, through the notification of available updates to users, and the option to temporarily postpone them;
+
+Annex 1, Part 1 §2c	Self-assessment	
+6	
+(d) ensure protection from unauthorised access by appropriate control mechanisms, including but not limited to authentication, identity or access management systems, and report on possible unauthorised access;
+
+Annex I, Part 1 §2d	Self-assessment	
+7	
+(e) protect the confidentiality of stored, transmitted or otherwise processed data, personal or other, such as by encrypting relevant data at rest or in transit by state of the art mechanisms, and by using other technical means;
+
+Annex I, Part 1 §2e	Self-assessment	
+8	
+(f) protect the integrity of stored, transmitted or otherwise processed data, personal or other, commands, programs and configuration against any manipulation or modification not authorised by the user, and report on corruptions;
+
+Annex I, Part 1 §2f	Self-assessment	
+9	
+(g) process only data, personal or other, that are adequate, relevant and limited to what is necessary in relation to the intended purpose of the product with digital elements (data minimisation);
+
+Annex I, Part 1 §2g	Self-assessment	
+10	
+(h) protect the availability of essential and basic functions, also after an incident, including through resilience and mitigation measures against denial-of-service attacks;
+
+Annex I, Part 1 §2h	Self-assessment	
+11	
+(i) minimise the negative impact by the products themselves or connected devices on the availability of services provided by other devices or networks;
+
+Annex I, Part 1 §2i	Self-assessment	
+12	
+(j) be designed, developed and produced to limit attack surfaces, including external interfaces;
+
+Annex I, Part 1 §2j	Self-assessment	
+13	
+(k) be designed, developed and produced to reduce the impact of an incident using appropriate exploitation mitigation mechanisms and techniques;
+
+Annex I, Part 1 §2k	Self-assessment	
+14	
+(l) provide security related information by recording and monitoring relevant internal activity, including the access to or modification of data, services or functions, with an opt-out mechanism for the user;
+
+Annex I, Part 1 §2l	Self-assessment	
+15	
+(m) provide the possibility for users to securely and easily remove on a permanent basis all data and settings and, where such data can be transferred to other products or systems, ensure that this is done in a secure manner.
+
+Annex I, Part 1 §2m	Self-assessment	
+18	
+(2) in relation to the risks posed to products with digital elements, address and remediate vulnerabilities without delay, including by providing security updates; where technically feasible, new security updates shall be provided separately from functionality updates;
+
+Annex I, Part 2 §1	Self-assessment	
+17	
+(1) identify and document vulnerabilities and components contained in products with digital elements, including by drawing up a software bill of materials in a commonly used and machine-readable format covering at the very least the top-level dependencies of the products;
+
+Annex I, Part 2 §2	Self-assessment	
+19	
+(3) apply effective and regular tests and reviews of the security of the product with digital elements;
+
+Annex I, Part 2 §3	Self-assessment	
+20	
+(4) once a security update has been made available, share and publicly disclose information about fixed vulnerabilities, including a description of the vulnerabilities, information allowing users to identify the product with digital elements affected, the impacts of the vulnerabilities, their severity and clear and accessible information helping users to remediate the vulnerabilities; in duly justified cases, where software developers consider the security risks of publication to outweigh the security benefits, they may delay making public information regarding a fixed vulnerability until after users have been given the possibility to apply the relevant patch;
+
+Annex I, Part 2 §4	Self-assessment	
+21	
+(5) put in place and enforce a policy on coordinated vulnerability disclosure;
+
+Annex I, Part 2 §5	Self-assessment	
+22	
+(6) take measures to facilitate the sharing of information about potential vulnerabilities in their product with digital elements as well as in third-party components contained in that product, including by providing a contact address for the reporting of the vulnerabilities discovered in the product with digital elements;
+
+Annex I, Part 2 §6	Self-assessment	
+23	
+(7) provide for mechanisms to securely distribute updates for products with digital elements to ensure that vulnerabilities are fixed or mitigated in a timely manner and, where applicable for security updates, in an automatic manner;
+
+Annex I, Part 2 §7	Self-assessment	
+24	
+(8) ensure that, where security updates are available to address identified security issues, they are disseminated without delay and, unless otherwise agreed between the software developer and a business user in relation to a tailor-made product with digital elements, free of charge, accompanied by advisory messages providing users with the relevant information, including on potential action to be taken.
+
+Annex I, Part 2 §8	Self-assessment	
+1	Products with digital elements shall be designed, developed and produced in such a way that they ensure an appropriate level of cybersecurity based on the risks.	Annex I, Part 1 §1	Self-assessment	
+16	Developers of software with digital elements shall:	Annex I - Part II	'-	
+Information and instructions to the user
+Search
+ID	Requirement	Reference	Comment	Check
+1	At minimum, the product with digital elements shall be accompanied by:	Annex II	-	
+2	
+1. the name, registered trade name or registered trademark of the software developer, and the postal address, the email address or other digital contact as well as, where available, the website at which the software developer can be contacted;
+
+Annex II, §1	self-written	
+3	
+2. the single point of contact where information about vulnerabilities of the product with digital elements can be reported and received, and where the software developer's policy on coordinated vulnerability disclosure can be found;
+
+Annex II, §2	self-written	
+4	
+3. name and type and any additional information enabling the unique identification of the product with digital elements;
+
+Annex II, §3	self-written	
+5	
+4. the intended purpose of the product with digital elements, including the security environment provided by the software developer , as well as the product’s essential functionalities and information about the security properties;
+
+Annex II, §4	self-written	
+6	
+5. any known or foreseeable circumstance, related to the use of the product with digital elements in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, which may lead to significant cybersecurity risks;
+
+Annex II, §5	self-written	
+7	
+6. where applicable, the internet address at which the EU declaration of conformity can be accessed;
+
+Annex II, §6	self-written	
+8	
+7. the type of technical security support offered by the software developer and the end-date of the support period during which users can expect vulnerabilities to be handled and to receive security updates;
+
+Annex VI, §7	self-written	
+9	
+8. detailed instructions or an internet address referring to such detailed instructions and information on:
+
+Annex II, §8	self-written	
+10	
+(a) the necessary measures during initial commissioning and throughout the lifetime of the product with digital elements to ensure its secure use;
+
+Annex II, §8 (a)	self-written	
+11	
+(b) how changes to the product with digital elements can affect the security of data;
+
+Annex II, §8 (b)	self-written	
+12	
+(c) how security-relevant updates can be installed;
+
+Annex II, §8 (c)	self-written	
+13	
+(d) the secure decommissioning of the product with digital elements, including information on how user data can be securely removed;
+
+Annex II, §8 (d)	self-written	
+14	
+(e) how the default setting enabling the automatic installation of security updates, as required by Part I, point (2)(c), of Annex I, can be turned off;
+
+Annex II, §8 (e)	self-written	
+15	
+(f) where the product with digital elements is intended for integration into other products with digital elements, the information necessary for the integrator to comply with the essential cybersecurity requirements set out in Annex I and the documentation requirements set out in Annex VII.
+
+Annex II, §8 (f)	self-written	
+16	
+9. If the software developer decides to make available the software bill of materials to the user, information on where the software bill of materials can be accessed.
+
+Annex II, §9	Not mandatory	
+17	The user information and instructions as set out in Annex II (detailed above), shall be included in the Technical Documentation.	Annex VII, §1 (d)	-	
+EU declaration of conformity
+Search
+ID	Requirement	Reference	Comment	Check
+1	The EU declaration of conformity referred to in Article 28, shall contain all of the following information:	Annex V	The EU Declaration of conformity is self-written	
+2	
+(1) Name and type and any additional information enabling the unique identification of the product with digital elements
+
+Annex V, §1	'-	
+3	
+(2) Name and address of the software developer or its authorised representative
+
+Annex V, §2	'-	
+4	
+(3) A statement that the EU declaration of conformity is issued under the sole responsibility of the provider
+
+Annex V, §3	'-	
+5	
+(4) Object of the declaration (identification of the product with digital elements allowing traceability, which may include a photograph, where appropriate)
+
+Annex V, §4	'-	
+6	
+(5) A statement that the object of the declaration described above is in conformity with the relevant Union harmonisation legislation
+
+Annex V, §5	'-	
+8	
+(7) Where applicable, the name and number of the notified body, a description of the conformity assessment procedure performed and identification of the certificate issued
+
+Annex V, §7	if applicable	
+10	SIMPLIFIED EU DECLARATION OF CONFORMITY	Annex VI	Only for SMEs and micro-enterprises	
+7	
+(6) References to any relevant harmonised standards used or any other common specification or cybersecurity certification in relation to which conformity is declared
+
+Annex V, §6	if applicable	
+9	
+(8) Additional information:
+Signed for and on behalf of:
+(place and date of issue):
+(name, function)
+(signature):
+
+Annex V, §8	'-	
+11	The simplified EU declaration of conformity referred to in shall be provided as follows: Hereby, ... [name of software developer ] declares that the product with digital elements type ... [designation of type of product with digital element] is in compliance with Regulation (EU) 2024/…+ . The full text of the EU declaration of conformity is available at the following internet address: …	Annex VI	self-written	
+12	The software developer shall draw up a written EU declaration of conformity for each product with digital elements in accordance with Article 28 and keep it together with the technical documentation at the disposal of the national authorities for 10 years after the product with digital elements has been placed on the market or for the support period, whichever is longer. The EU declaration of conformity shall identify the product with digital elements for which it has been drawn up. A copy of the EU declaration of conformity shall be made available to the relevant authorities upon request.	Annex VIII, Part I, §4.2	'-	
+Technical documentation
+Search
+ID	Requirement	Reference	Comment	Check
+1	The technical documentation shall contain at least the following information, as applicable to the relevant product with digital elements:	Annex VII	'-	
+2	
+1. a general description of the product with digital elements, including:
+
+Annex VII, §1	self-written	
+3	
+(a) its intended purpose;
+
+Annex VII, §1 (a)	self-written	
+4	
+(b) versions of software affecting compliance with essential cybersecurity requirements;
+
+Annex VII, §1 (b)	self-written	
+5	
+(c) where the product with digital elements is a hardware product, photographs or illustrations showing external features, marking and internal layout;
+
+Annex VII, §1 (c)	self-written	
+6	
+(d) user information and instructions as set out in Annex II;
+
+Annex VII, §1 (d)	self-written	
+7	
+2. a description of the design, development and production of the product with digital elements and vulnerability handling processes, including:
+
+Annex VII, §2	self-written	
+8	
+(a) necessary information on the design and development of the product with digital elements, including, where applicable, drawings and schemes and a description of the system architecture explaining how software components build on or feed into each other and integrate into the overall processing;
+
+Annex VII, §2 (a)	self-written	
+9	
+(b) necessary information and specifications of the vulnerability handling processes put in place by the software developer, including the software bill of materials, the coordinated vulnerability disclosure policy, evidence of the provision of a contact address for the reporting of the vulnerabilities and a description of the technical solutions chosen for the secure distribution of updates;
+
+Annex VII, §2 (b)	self-written	
+10	
+(c) necessary information and specifications of the production and monitoring processes of the product with digital elements and the validation of those processes;
+
+Annex VII, §2 (c)	self-written	
+11	
+3. an assessment of the cybersecurity risks against which the product with digital elements is designed, developed, produced, delivered and maintained pursuant to Article 13, including how the essential cybersecurity requirements set out in Part I of Annex I are applicable;
+
+Annex VII, §3	self-written	
+12	
+4. relevant information that was taken into account to determine the support period pursuant to Article 13(8) of the product with digital elements;
+
+Annex VII, §4	self-written	
+13	
+5. a list of the harmonised standards applied in full or in part the references of which have been published in the Official Journal of the European Union, common specifications as set out in Article 27 of this Regulation or European cybersecurity certification schemes adopted pursuant to Regulation (EU) 2019/881 pursuant to Article 27(8) of this Regulation, and, where those harmonised standards, common specifications or European cybersecurity certification schemes have not been applied, descriptions of the solutions adopted to meet the essential cybersecurity requirements set out in Parts I and II of Annex I, including a list of other relevant technical specifications applied. In the event of partly applied harmonised standards, common specifications or European cybersecurity certification schemes, the technical documentation shall specify the parts which have been applied;
+
+Annex VII, §5	self-written	
+14	
+6. reports of the tests carried out to verify the conformity of the product with digital elements and of the vulnerability handling processes with the applicable essential cybersecurity requirements as set out in Parts I and II of Annex I;
+
+Annex VII, §6	if applicable	
+16	
+8. where applicable, the software bill of materials, further to a reasoned request from a market surveillance authority provided that it is necessary in order for that authority to be able to check compliance with the essential cybersecurity requirements set out in Annex I.
+
+Annex VII, §8	if applicable	
+15	
+7. a copy of the EU declaration of conformity;
+
+Annex VII, §7	self-written	
+Reporting Requirements
+Search
+ID	Requirement	Reference	Comment	Check
+1	A software developer shall notify any actively exploited vulnerability contained in the product with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator and to ENISA. The software developer shall notify that actively exploited vulnerability via the single reporting platform established pursuant to Article 16.	Article 14(1) and 14(7)	Mandatory Reporting	
+2	For the purposes of the notification referred to in paragraph 1, the software developer shall submit:	Article 14 (2)	Mandatory Reporting	
+3	
+(a) an early warning notification of an actively exploited vulnerability, without undue delay and in any event within 24 hours of the software developer becoming aware of it, indicating, where applicable, the Member States on the territory of which the software developer is aware that their product with digital elements has been made available;
+
+Article 14 (2) (a)	Mandatory Reporting	
+4	
+(b) unless the relevant information has already been provided, a vulnerability notification, without undue delay and in any event within 72 hours of the software developer becoming aware of the actively exploited vulnerability, which shall provide general information, as available, about the product with digital elements concerned, the general nature of the exploit and of the vulnerability concerned as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the software developer considers the notified information to be;
+
+Article 14 (2) (b)	Mandatory Reporting	
+5	
+(c) unless the relevant information has already been provided, a final report, no later than 14 days after a corrective or mitigating measure is available, including at least the following:
+
+Article 14 (2) (c)	Mandatory Reporting	
+6	
+(i) a description of the vulnerability, including its severity and impact;
+
+Article 14 (2) (c) (i)	Mandatory Reporting	
+7	
+(ii) where available, information concerning any malicious actor that has exploited or that is exploiting the vulnerability;
+
+Article 14 (2) (c) (ii)	Mandatory Reporting	
+8	
+(iii) details about the security update or other corrective measures that have been made available to remedy the vulnerability.
+
+Article 14 (2) (c) (iII)	Mandatory Reporting	
+9	A software developer shall notify any severe incident having an impact on the security of the product with digital elements that it becomes aware of simultaneously to the CSIRT designated as coordinator, in accordance with paragraph 7 of this Article, and to ENISA. The software developer shall notify that incident via the single reporting platform	Article 14 (3)	Single platform is not yet established (Dec 2024)	
+10	For the purposes of the notification referred to in paragraph 3, the software developer shall submit:	Article 14 (4)	Mandatory Reporting	
+11	
+(a) an early warning notification of a severe incident having an impact on the security of the product with digital elements, without undue delay and in any event within 24 hours of the software developer becoming aware of it, including at least whether the incident is suspected of being caused by unlawful or malicious acts, which shall also indicate, where applicable, the Member States on the territory of which the software developer is aware that their product with digital elements has been made available;
+
+Article 14 (4) (a)	Mandatory Reporting	
+12	
+(b) unless the relevant information has already been provided, an incident notification, without undue delay and in any event within 72 hours of the software developer becoming aware of the incident, which shall provide general information, where available, about the nature of the incident, an initial assessment of the incident, as well as any corrective or mitigating measures taken, and corrective or mitigating measures that users can take, and which shall also indicate, where applicable, how sensitive the software developer considers the notified information to be;
+
+Article 14 (4) (b)	Mandatory Reporting	
+13	
+(c) unless the relevant information has already been provided, a final report, within one month after the submission of the incident notification under point (b), including at least the following:
+
+Article 14 (4) (c)	Mandatory Reporting	
+14	
+(i) a detailed description of the incident, including its severity and impact;
+
+Article 14 (4) (c) (i)	Mandatory Reporting	
+15	
+(ii) the type of threat or root cause that is likely to have triggered the incident;
+
+Article 14 (4) (c) (ii)	Mandatory Reporting	
+16	
+(iii) applied and ongoing mitigation measures.
+
+Article 14 (4) (c) (iii)	Mandatory Reporting	
+17	After becoming aware of an actively exploited vulnerability or a severe incident having an impact on the security of the product with digital elements, the software developer shall inform the impacted users of the product with digital elements, and where appropriate all users, of that vulnerability or incident and, where necessary, of any risk mitigation and corrective measures that the users can deploy to mitigate the impact of that vulnerability or incident, where appropriate in a structured, machine-readable format that is easily automatically processable. Where the software developer fails to inform the users of the product with digital elements in a timely manner, the notified CSIRTs designated as coordinators may provide such information to the users when considered to be proportionate and necessary for preventing or mitigating the impact of that vulnerability or incident.	Article 14 (8)	Mandatory Reporting	
+18	Software developers as well as other natural or legal persons may notify any vulnerability contained in a product with digital elements as well as cyber threats that could affect the risk profile of a product with digital elements on a voluntary basis to a CSIRT designated as coordinator or ENISA.	Article 15 (1)	Voluntary Reporting	
+19	Software developers as well as other natural or legal persons may notify any incident having an impact on the security of the product with digital elements as well as near misses that could have resulted in such an incident on a voluntary basis to a CSIRT designated as coordinator or ENISA.	Article 15 (2)	Voluntary Reporting

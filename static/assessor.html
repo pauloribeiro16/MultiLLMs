@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiLLM Regulatory Expert Assessor</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.4.0/purify.min.js"></script>
+</head>
+
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="top-nav glass-panel">
+        <div class="nav-brand">
+            <span class="logo-text">Multi<span class="gradient-text">RAG</span></span>
+        </div>
+        <nav class="nav-tabs">
+            <a href="index.html" class="nav-tab"><span class="tab-icon">🛡️</span> Standard Debate</a>
+            <a href="rag.html" class="nav-tab"><span class="tab-icon">📚</span> Regulatory RAG QA</a>
+            <a href="assessor.html" class="nav-tab active"><span class="tab-icon">⚖️</span> Expert Assessor</a>
+        </nav>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Settings -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h2>MULTI-EXPERT ASSESSOR</h2>
+            </div>
+
+            <!-- Ollama Status Indicator -->
+            <div class="ollama-status-container glass-card">
+                <div class="status-header">
+                    <span class="status-label">Ollama Status:</span>
+                    <span id="ollamaIndicator" class="status-badge offline">Checking...</span>
+                </div>
+                <button id="btnToggleOllama" class="btn outline small hidden">Start Ollama</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>1. Select Model</h3>
+                <select id="modelSelect" class="glass-input">
+                    <option value="">-- Loading Models --</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3>2. Select Regulations (Domains)</h3>
+                <div id="domainCheckboxes" class="checkbox-group">
+                    <!-- Populated by JS -->
+                    <p class="text-sm text-secondary">Loading available regulations...</p>
+                </div>
+            </div>
+
+            <button id="btnStartAssessment" class="btn primary glowing glow-btn" disabled>
+                Assess Compliance
+            </button>
+            <div id="errorMsg" class="error-text hidden"></div>
+
+            <div class="sidebar-footer">
+                <div id="loader" class="loader-container hidden">
+                    <div class="spinner"></div>
+                    <span id="loaderText">Evaluating...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area" style="overflow-y: auto; flex: 1;">
+            <div class="content-header glass-panel">
+                <h1 id="currentTaskLabel">Company Case Profile</h1>
+            </div>
+
+            <!-- Input Area -->
+            <div id="caseInputArea" class="glass-panel" style="margin: 20px; padding: 20px; border-radius: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3>Enter Company Context</h3>
+                    <button id="btnLoadTinyTask" class="btn secondary small">Load TinyTask Example</button>
+                </div>
+                <textarea id="companyCaseInput" class="glass-input" rows="12"
+                    style="width: 100%; font-family: 'Inter', sans-serif; padding: 12px; resize: vertical;"
+                    placeholder="Describe the company's identity, location, size, services, data processed, and technical architecture..."></textarea>
+            </div>
+
+            <!-- Results Area (Organized by Regulation) -->
+            <div id="resultsArea"
+                style="margin: 20px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 24px;">
+                <!-- Result Cards will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="assessor.js"></script>
+</body>
+
+</html>
