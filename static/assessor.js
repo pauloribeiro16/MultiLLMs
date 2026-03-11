@@ -258,6 +258,34 @@ btnStartAssessment.addEventListener('click', async () => {
                             ${decisionHtml}
                         </div>
                     </div>
+
+                    <!-- Performance Metrics Dashboard -->
+                    <div class="metrics-dashboard">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Time</div>
+                            <div class="metric-value color-time">${assessment.metrics.total_time}s</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">
+                                E:${assessment.metrics.steps_breakdown.step1_extract}s | 
+                                V:${assessment.metrics.steps_breakdown.step2_eval}s | 
+                                S:${assessment.metrics.steps_breakdown.step3_synth}s
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Input Tokens</div>
+                            <div class="metric-value color-tps">${assessment.metrics.tokens.prompt}</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">
+                                Generated: ${assessment.metrics.tokens.generated} | TPS: ${assessment.metrics.tokens.tps}
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Ollama RAM</div>
+                            <div class="metric-value color-ram">${assessment.metrics.system.ollama_ram_gb} GB</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Model VRAM</div>
+                            <div class="metric-value color-vram">${assessment.metrics.system.gpu_vram_mb} MB</div>
+                        </div>
+                    </div>
                 `;
             }
         } catch (error) {

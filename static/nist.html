@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiLLM NIST CSF 2.0 AI Assessment</title>
+    <link rel="stylesheet" href="/static/platform.css">
+    <link rel="stylesheet" href="/static/nist.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+
+<body>
+    <nav class="top-nav glass">
+        <div class="nav-brand">
+            <h1 class="logo">Multi<span>LLM</span></h1>
+        </div>
+        <div class="nav-tabs">
+            <a href="/static/index.html" class="nav-tab">🛡️ Standard Debate</a>
+            <a href="/static/rag.html" class="nav-tab">📚 Regulatory RAG QA</a>
+            <a href="/static/assessor.html" class="nav-tab">⚖️ Expert Assessor</a>
+            <a href="/static/nist.html" class="nav-tab active">📋 NIST CSF 2.0 MCP</a>
+        </div>
+        <button id="themeToggle" class="theme-toggle" title="Toggle Dark/Light Mode">☀️</button>
+    </nav>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <p class="subtitle" style="margin-top: 0;">NIST CSF 2.0 AI Assessor</p>
+
+            <div class="ollama-status-container" style="margin-top: 20px;">
+                <div class="ollama-status-header">
+                    <span>Ollama Status:</span>
+                    <span id="ollamaStatusText" class="status-offline">Checking...</span>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>1. Select Model</h3>
+                <select id="modelSelect" class="glass-input">
+                    <option value="">-- Loading Models --</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3>2. Preset Prompts</h3>
+                <select id="presetSelect" class="glass-input">
+                    <option value="">-- Choose a Workflow --</option>
+                    <option value="I want to run a quick cybersecurity assessment for my organization using the NIST Cybersecurity Framework. Please guide me through 6 key questions and create visual dashboards showing maturity scores.">
+                        Start Quick Assessment (6 core questions)</option>
+                    <option value="I need to conduct a complete comprehensive NIST CSF 2.0 assessment for my organization with complete visual reporting. Here are my details: TechCorp Solutions, Medium Software Company. Please start the comprehensive assessment workflow and guide me through the 740 questions with interactive progress tracking.">
+                        Start Comprehensive Assessment (740 questions)</option>
+                    <option value="Generate an executive dashboard for our cybersecurity assessment with a high-level maturity radar chart showing scores across all 6 NIST CSF functions, and a color-coded risk heat map highlighting areas needing immediate attention. Use hypothetical data if an active assessment is not running.">
+                        Generate Executive Risk Heatmap</option>
+                    <option value="Build a visual project timeline showing a 12-month implementation roadmap with quarterly milestones. Include phases for Critical security foundations, Core protection capabilities, Advanced response systems, and Continuous improvement.">
+                        Generate 12-Month Implementation Roadmap</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3>3. Active Assessments</h3>
+                <div id="activeAssessmentsList" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Dynamically populated from localStorage -->
+                    <p class="text-sm" id="noActiveAssessments">No active assessments.</p>
+                </div>
+            </div>
+
+            <button id="btnClearChat" class="btn secondary btn-small" style="margin-bottom: 8px; width: 100%">🗑️ Clear
+                Chat</button>
+            <p id="errorMsg" class="error-msg"></p>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <header class="content-header glass">
+                <div id="statusIndicator">
+                    <span class="pulse-dot" style="background-color: var(--primary);"></span>
+                    <h2 id="currentStatusLabel">Ask the AI a NIST CSF 2.0 question.</h2>
+                </div>
+            </header>
+
+            <!-- Chat Feed -->
+            <div class="debate-feed" id="chatFeed">
+                <div class="empty-state" id="emptyState">
+                    <div class="icon-placeholder">📋</div>
+                    <h2>NIST CSF 2.0 AI Assessment</h2>
+                    <p>Select an Ollama model and ask any NIST CSF 2.0 question. The AI will automatically use its 40
+                        MCP assessment tools to generate expert responses.</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-wrapper" id="chatInputArea">
+                <div class="chat-input-inner">
+                    <textarea id="chatInput" placeholder="e.g. Generate a gap analysis for a fintech startup..."
+                        rows="1"></textarea>
+                    <button id="btnSend" class="btn primary" disabled>Send</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/nist.js"></script>
+    <script src="/static/theme-switcher.js"></script>
+</body>
+
+</html>

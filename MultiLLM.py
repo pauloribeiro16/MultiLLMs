@@ -10,7 +10,7 @@ from rich.markdown import Markdown
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from typing import List, Dict, Tuple, Any
 
-OLLAMA_API_BASE_URL = "http://localhost:11435/api"
+OLLAMA_API_BASE_URL = os.getenv("OLLAMA_API_BASE_URL", "http://localhost:11434/api")
 OLLAMA_GENERATE_ENDPOINT_SUFFIX = "/generate"
 OLLAMA_TAGS_ENDPOINT_SUFFIX = "/tags"
 OLLAMA_REQUEST_TIMEOUT_SECONDS = 3000

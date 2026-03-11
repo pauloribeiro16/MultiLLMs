@@ -7,9 +7,11 @@ STORAGE_DIR = os.path.join(BASE_DIR, "storage", "qdrant_data")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 
 # --- Configurações do Modelo ---
-OLLAMA_BASE_URL = "http://localhost:11435"
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_BASE_URL = OLLAMA_HOST
+OLLAMA_TIMEOUT = 3600.0  # 1 hour timeout for very long reasoning/RAG tasks
 EMBEDDING_MODEL = "nomic-embed-text"  # ou o que costumas usar
-LLM_MODEL = "llama3"                  # ou o modelo que preferires
+LLM_MODEL = "gemma"                  # Updated to use gemma as requested
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-2-v2"
 
 SYSTEM_PROMPT = (

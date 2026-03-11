@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  nist-mcp:
+    image: ghcr.io/rocklambros/nist-csf-2-mcp-server:latest
+    container_name: nist-mcp-server
+    # Keeps the container alive so the Python API can 'docker exec' into it
+    entrypoint: [ "tail", "-f", "/dev/null" ]
+    environment:
+      - NODE_ENV=production
+      - MCP_SERVER=true

@@ -3,6 +3,8 @@ import sys
 import logging
 import warnings
 import traceback
+import time
+from src.utils import get_ollama_memory, get_gpu_vram
 from llama_index.core import (
     VectorStoreIndex,
     SimpleDirectoryReader,
@@ -14,7 +16,8 @@ from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.llms.ollama import Ollama
 from qdrant_client import QdrantClient
 from llama_index.core.postprocessor import SentenceTransformerRerank
-from src.config import OLLAMA_BASE_URL, EMBEDDING_MODEL, LLM_MODEL, RERANKER_MODEL, DATA_DIR, STORAGE_DIR, SYSTEM_PROMPT
+from src.config import OLLAMA_BASE_URL, EMBEDDING_MODEL, LLM_MODEL, RERANKER_MODEL, DATA_DIR, STORAGE_DIR, SYSTEM_PROMPT, OLLAMA_TIMEOUT
+
 
 # Ignorar aviso do Qdrant local sobre índices de payload (não afeta o funcionamento)
 warnings.filterwarnings("ignore", message="Payload indexes have no effect in the local Qdrant")
@@ -66,7 +69,7 @@ class RAGEngine:
         Settings.embed_model = OllamaEmbedding(
             model_name=EMBEDDING_MODEL, 
             base_url=OLLAMA_BASE_URL,
-            request_timeout=600.0
+            request_timeout=OLLAMA_TIMEOUT
         )
         
         model_to_use = llm_model_name if llm_model_name else LLM_MODEL
@@ -75,7 +78,8 @@ class RAGEngine:
         Settings.llm = Ollama(
             model=model_to_use, 
             base_url=OLLAMA_BASE_URL, 
-            request_timeout=600.0
+            request_timeout=OLLAMA_TIMEOUT,
+            additional_kwargs={"num_thread": os.cpu_count()} # Maximize CPU usage for non-GPU tasks
         )
         
         # Traces for the UI
@@ -161,11 +165,15 @@ class RAGEngine:
         """
         Executes a 3-step applicability assessment for a specific domain using the RACE framework.
         """
+        start_total = time.perf_counter()
+        
         # Re-initialize LLM to ensure the correct model is used for the assessment
         Settings.llm = Ollama(
             model=model_name, 
             base_url=OLLAMA_BASE_URL, 
-            request_timeout=600.0
+            request_timeout=OLLAMA_TIMEOUT,
+            context_window=16384, # Reduced from 32k for better VRAM stability
+            additional_kwargs={"num_thread": 14} # Restricted to 14 CPU cores
         )
         
         domain_name = domain_config['name']
@@ -178,40 +186,58 @@ class RAGEngine:
         rag_engine = self.get_chat_engine(index)
         
         # --- STEP 1: Criteria Extraction ---
+        step1_start = time.perf_counter()
         step1_prompt = f"""You are a regulatory applicability extraction expert specializing in the European Union {domain_name}.
-Extract the absolute critical, high-level applicability rules that determine if the European Union {domain_name} applies to an organization.
-Applicability is often a COMBINATION of interdependent conditions (e.g. "Jurisdiction: EU" AND "Sector: Financial"). 
-We need to quickly determine if a given company falls under the scope of this regulation. We need the raw rules of applicability.
-Return ONLY a numbered list of 3-5 concise, factual criteria sets. State clearly when conditions must be met together. Do not include introductory text or explanations."""
+Extract the applicability rules as a Multi-Dimensional Scoping Matrix that determines if the {domain_name} applies to an organization.
+Identify the required scoping dimensions:
+1. Geographic / Jurisdictional Scope (Where must the entity be, or where must the data subjects be?)
+2. Sectoral / Typological Scope (What specific industries, products, or services fall under this?)
+3. Data / Processing Scope (What type of data or activity triggers this?)
+4. Exemptions & Thresholds (Are micro-enterprises excluded? Are certain sectors carved out?)
+
+Return ONLY the defined dimensions clearly labeled. Do not include introductory text or explanations."""
         
+        step1_tokens = (0, 0)
         try:
             # We use RAG for Step 1 to ensure criteria are extracted directly from the regulation
             step1_response = rag_engine.chat(step1_prompt)
             criteria_list = str(step1_response).strip()
+            
+            # Extract tokens
+            if hasattr(step1_response, 'raw') and isinstance(step1_response.raw, dict):
+                step1_tokens = (step1_response.raw.get('prompt_eval_count', 0), step1_response.raw.get('eval_count', 0))
         except Exception as e:
             logger.error(f"Step 1 failed for {domain_name}: {e}")
             criteria_list = "Error determining criteria."
+        step1_time = time.perf_counter() - step1_start
 
         # Clear traces from Step 1 so that Step 2 trace only contains evaluation context
         self.trace_initial.clear()
         self.trace_reranked.clear()
 
         # --- STEP 2: In-Depth RAG Evaluation ---
+        step2_start = time.perf_counter()
         step2_prompt = f"""You are a regulatory applicability analyst for the {domain_name}.
-Evaluate the provided company case against these specific applicability criteria:
+Evaluate the provided company case against these extracted scoping dimensions:
 {criteria_list}
 
-Use the retrieved regulatory context to factual check if the company meets each criterion. For example: If they process customer data, it may be applicable. If they handle health information, it may be applicable with extra measures. Do not audit their security posture.
+Use the retrieved regulatory context to factually check if the company meets each dimension.
+Analyze the geographic scope separately from the sectoral scope, etc., providing evidence to determine if the company falls into the "blast radius" of that specific dimension. Do not audit their security posture.
 
 The company details are:
 {case_text}
 
-Provide a step-by-step evaluation. For each criterion, state "Met", "Not Met", or "Unclear", followed by a brief, evidence-based justification from the context."""
+Provide a step-by-step evaluation. For each dimension, state "Met", "Not Met", or "Unclear", followed by a brief, evidence-based justification from the context."""
         
+        step2_tokens = (0, 0)
         try:
             step2_response = rag_engine.chat(step2_prompt)
             evaluation_text = str(step2_response).strip()
             
+            # Extract tokens
+            if hasattr(step2_response, 'raw') and isinstance(step2_response.raw, dict):
+                step2_tokens = (step2_response.raw.get('prompt_eval_count', 0), step2_response.raw.get('eval_count', 0))
+
             # Capture the traces that were used in Step 2
             def local_format_nodes(nodes):
                 if not nodes: return ""
@@ -229,11 +255,13 @@ Provide a step-by-step evaluation. For each criterion, state "Met", "Not Met", o
             evaluation_text = f"Error performing RAG evaluation: {e}"
             initial_trace = ""
             reranked_trace = ""
+        step2_time = time.perf_counter() - step2_start
 
         # --- STEP 3: Final Applicability Decision ---
-        step3_prompt = f"""You are an Applicability Coordinator.
-Make a final, definitive decision on whether the {domain_name} is applicable to this company based on the analyst's evaluation.
-Do not perform a risk assessment or audit of their security posture.
+        step3_start = time.perf_counter()
+        step3_prompt = f"""You are an Applicability Synthesis Coordinator.
+Make a final, definitive decision on whether the {domain_name} is applicable to this company based on the analyst's evaluation of the dimensions.
+Determine if the intersection of those dimensions places the company within the regulation's scope. Do not perform a risk assessment or audit of their security posture.
 
 The company profile is:
 {case_text}
@@ -241,20 +269,30 @@ The company profile is:
 The applicability evaluation is:
 {evaluation_text}
 
-Provide a concise summary conclusion (Applicable / Not Applicable / Partially Applicable). 
-Instead of plain text, format your final response strictly as a single Markdown table with the following columns:
+Provide a concise summary conclusion. Instead of plain text, format your final response strictly as a single Markdown table with the following columns:
 | Regulation | Status | Role | Justification | Implications |
 
 For example:
 | **GDPR**<br>*(General Data Protection Regulation)* | **Standard** | **Hybrid Role**<br>(Controller & Processor) | **Jurisdiction:** EU Domicile.<br>**Data:** Processing of PII... | **Technical:** Implementation of encryption... |"""
         
+        step3_tokens = (0, 0)
         try:
             # Again, use generic LLM to synthesize the final decision based on the provided text
             step3_response = Settings.llm.complete(step3_prompt)
             final_decision = str(step3_response).strip()
+            
+            # Extract tokens
+            if hasattr(step3_response, 'raw') and isinstance(step3_response.raw, dict):
+                step3_tokens = (step3_response.raw.get('prompt_eval_count', 0), step3_response.raw.get('eval_count', 0))
         except Exception as e:
             logger.error(f"Step 3 failed for {domain_name}: {e}")
             final_decision = "Error generating final decision."
+        step3_time = time.perf_counter() - step3_start
+        
+        total_time = time.perf_counter() - start_total
+        total_prompt_tokens = step1_tokens[0] + step2_tokens[0] + step3_tokens[0]
+        total_gen_tokens = step1_tokens[1] + step2_tokens[1] + step3_tokens[1]
+        tokens_per_sec = round(total_gen_tokens / total_time, 2) if total_time > 0 else 0
             
         return {
             "domain": domain_name,
@@ -264,5 +302,22 @@ For example:
             "trace": {
                 "initial": initial_trace,
                 "reranked": reranked_trace
+            },
+            "metrics": {
+                "steps_breakdown": {
+                    "step1_extract": round(step1_time, 2),
+                    "step2_eval": round(step2_time, 2),
+                    "step3_synth": round(step3_time, 2)
+                },
+                "total_time": round(total_time, 2),
+                "tokens": {
+                    "prompt": total_prompt_tokens,
+                    "generated": total_gen_tokens,
+                    "tps": tokens_per_sec
+                },
+                "system": {
+                    "ollama_ram_gb": get_ollama_memory(),
+                    "gpu_vram_mb": get_gpu_vram()
+                }
             }
         }

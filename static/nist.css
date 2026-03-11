@@ -1,0 +1,209 @@
+/* nist.css - Premium Enterprise Styles for NIST CSF 2.0 Assessment */
+
+:root {
+    --nist-primary: #3b82f6;
+    --nist-primary-glow: rgba(59, 130, 246, 0.4);
+    --nist-success: #10b981;
+    --nist-warning: #f59e0b;
+    --nist-danger: #ef4444;
+    --nist-card-bg: #ffffff;
+    --nist-card-border: rgba(226, 232, 240, 0.8);
+    --nist-text: #1e293b;
+    --nist-text-muted: #64748b;
+    --nist-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] {
+    --nist-primary: #60a5fa;
+    --nist-primary-glow: rgba(96, 165, 250, 0.4);
+    --nist-success: #34d399;
+    --nist-warning: #fbbf24;
+    --nist-danger: #f87171;
+    --nist-card-bg: rgba(30, 41, 59, 0.7);
+    --nist-card-border: rgba(71, 85, 105, 0.5);
+    --nist-text: #f8fafc;
+    --nist-text-muted: #94a3b8;
+    --nist-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Base Body enhancement for the NIST tab */
+body {
+    background: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.05), transparent 25%);
+    background-attachment: fixed;
+}
+
+/* Sidebar Active Assessments Area */
+#activeAssessmentsList {
+    margin-top: 12px;
+}
+
+.assessment-item {
+    background: var(--nist-card-bg);
+    border: 1px solid var(--nist-card-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    position: relative;
+    overflow: hidden;
+}
+
+.assessment-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--nist-primary);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    transform-origin: bottom;
+}
+
+.assessment-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nist-shadow);
+    border-color: var(--nist-primary);
+}
+
+.assessment-item:hover::before {
+    transform: scaleY(1);
+}
+
+.assessment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.assessment-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--nist-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.assessment-date {
+    font-size: 11px;
+    color: var(--nist-text-muted);
+}
+
+/* Progress bar */
+.progress-container {
+    width: 100%;
+    background-color: var(--nist-card-border);
+    border-radius: 8px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--nist-primary), #818cf8);
+    border-radius: 8px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Chat Feed enhancements */
+.response-card {
+    background: var(--nist-card-bg);
+    border: 1px solid var(--nist-card-border);
+    box-shadow: var(--nist-shadow);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.user-message {
+    background: rgba(59, 130, 246, 0.05);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+[data-theme="dark"] .user-message {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+/* Rich Charts Container */
+.chart-wrapper {
+    background: var(--bg-color);
+    border: 1px solid var(--nist-card-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 24px 0;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+/* Custom tool usage badge */
+.tool-badge {
+    background: linear-gradient(135deg, var(--nist-primary), #818cf8);
+    color: white;
+    font-size: 0.70rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-left: 10px;
+    font-weight: 600;
+    box-shadow: 0 2px 10px var(--nist-primary-glow);
+    animation: toolPulse 2s infinite;
+}
+
+@keyframes toolPulse {
+    0% { box-shadow: 0 0 0 0 var(--nist-primary-glow); }
+    70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+
+/* Markdown tables enhanced */
+.md-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--nist-card-border);
+    margin: 24px 0;
+}
+
+.md-content th {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--nist-text);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 16px;
+    border-bottom: 1px solid var(--nist-card-border);
+}
+
+.md-content td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--nist-card-border);
+}
+
+.md-content tr:last-child td {
+    border-bottom: none;
+}
+
+.md-content tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Markdown blockquotes (Alerts/Callouts) */
+.md-content blockquote {
+    border-left: 4px solid var(--nist-primary);
+    background: rgba(59, 130, 246, 0.05);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0;
+    color: var(--nist-text);
+    font-style: italic;
+}

@@ -93,7 +93,7 @@ def format_source_nodes(source_nodes):
 def get_ollama_status():
     """Check if Ollama is running by calling its API directly."""
     try:
-        resp = requests.get("http://127.0.0.1:11435/api/tags", timeout=2)
+        resp = requests.get("http://127.0.0.1:11434/api/tags", timeout=2)
         if resp.status_code == 200:
             return {"status": "running"}
         return {"status": "stopped"}
@@ -104,7 +104,7 @@ def get_ollama_status():
 def start_ollama():
     """Start Ollama process."""
     try:
-        subprocess.Popen(["env", "OLLAMA_MODELS=/500G/ollama_models", "OLLAMA_HOST=127.0.0.1:11435", "ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["env", "OLLAMA_MODELS=/500G/ollama_models", "OLLAMA_HOST=127.0.0.1:11434", "ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"status": "starting"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -246,7 +246,204 @@ def assess_case(req: AssessmentRequest):
             
         return {"model": req.model_name, "assessments": results}
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
+
+# --- NIST MCP ENDPOINTS ---
+import json as _json
+from src.nist_mcp_client import mcp_client
+
+class NistChatRequest(BaseModel):
+    model_name: str
+    message: str
+    history: List[Dict] = []
+
+@app.get("/api/nist/tools")
+async def get_nist_tools():
+    """List available NIST MCP tools (for internal use/debugging)."""
+    try:
+        tools = await mcp_client.get_tools()
+        tools_list = [{"name": t.name, "description": t.description, "inputSchema": t.inputSchema} for t in tools]
+        return {"tools": tools_list}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+def get_relevant_tools_context(user_message: str, tools: list) -> str:
+    """Filter which tool schemas to fully inject to save LLM context window."""
+    query = user_message.lower()
+    
+    # Define keywords for domains
+    domain_keywords = {
+        "assessment": ["assess", "question", "workflow", "progress", "score", "start", "resume"],
+        "organization": ["org", "profile", "company", "create", "clone", "compare"],
+        "analysis": ["gap", "implement", "plan", "benchmark", "matrix", "priority", "cost", "risk"],
+        "reporting": ["report", "dashboard", "executive", "compliance", "audit"],
+        "search": ["search", "lookup", "subcategories", "guidance", "explore"]
+    }
+    
+    # Determine active domains
+    active_domains = set(["search"]) # Always include basic search
+    for domain, kws in domain_keywords.items():
+        if any(kw in query for kw in kws):
+            active_domains.add(domain)
+
+    # Map domains to tool name prefixes/keywords
+    domain_tool_maps = {
+        "assessment": ["assessment", "assess_", "workflow", "score", "progress", "question"],
+        "organization": ["org", "profile"],
+        "analysis": ["gap", "implement", "benchmark", "priority", "cost", "risk", "trend"],
+        "reporting": ["report", "dashboard", "milestone"],
+        "search": ["lookup", "search", "related", "guidance"]
+    }
+    
+    context_lines = []
+    
+    for t in tools:
+        t_name = t.name.lower()
+        is_relevant = False
+        for domain in active_domains:
+            if any(kw in t_name for kw in domain_tool_maps[domain]):
+                is_relevant = True
+                break
+        
+        if is_relevant:
+            # Inject full schema for relevant tools
+            schema_str = _json.dumps(t.inputSchema) if hasattr(t, "inputSchema") else "{}"
+            context_lines.append(f"- {t.name}: {t.description}\n  Schema: {schema_str}")
+        else:
+            # Just name and description for others
+            context_lines.append(f"- {t.name}: {t.description}")
+            
+    return "\n".join(context_lines)
+
+@app.post("/api/nist/chat")
+async def nist_chat(req: NistChatRequest):
+    """
+    Chat with an Ollama model that has access to NIST CSF 2.0 MCP tools.
+    The model decides which tools to invoke to answer the user's question.
+    """
+    try:
+        # 1. Fetch MCP tools and dynamically build context for the LLM
+        tools = await mcp_client.get_tools()
+        tools_summary = get_relevant_tools_context(req.message, tools)
+
+        system_prompt = (
+            "You are an expert NIST CSF 2.0 cybersecurity assessor assistant. "
+            "You have access to a NIST CSF MCP server with the following tools:\n\n"
+            f"{tools_summary}\n\n"
+            "When the user asks a question about NIST CSF 2.0 assessments, gap analysis, "
+            "maturity scoring, or implementation planning, you should:\n"
+            "1. Decide which MCP tool(s) to call. Use the JSON Schemas actively provided.\n"
+            "   Note: To generate an assessment/analysis, use `start_assessment_workflow` or `create_profile` first if you need an ID.\n"
+            "   IMPORTANT: Only use tools exactly as they are named in the list, and pass arguments exactly matching the Schema provided.\n"
+            "   If a tool does not show a 'Schema:', you can still guess its arguments, but prioritize tools with full schemas.\n"
+            "   If you lack specific data from the user (like an org_id), invent a realistic hypothetical scenario.\n"
+            "2. To invoke a tool, respond with JSON on a single line in the format: "
+            '{"call_tool": "<tool_name>", "args": {<arguments>}}\n'
+            "3. If you already have the tool result, provide a comprehensive, formatted Markdown response.\n"
+            "   IMPORTANT: If asked to generate a dashboard, radar chart, or heat map, DO NOT TRY TO DRAW IT IN ASCII.\n"
+            "   Instead, output a JSON block wrapped in triple backticks with language `json_chart` in this exact format:\n"
+            "   ```json_chart\n"
+            '   {"type": "radar", "data": {"labels": ["Govern", "Identify", "Protect", "Detect", "Respond", "Recover"], "datasets": [{"label": "Maturity", "data": [2, 3, 1, 4, 2, 2]}]}}\n'
+            "   ```\n"
+            "   Supported chart types: 'radar', 'bar', 'pie'."
+        )
+
+        # 2. Build the Ollama payload
+        ollama_messages = [
+            {"role": "system", "content": system_prompt}
+        ]
+        # Add conversation history
+        for h in req.history:
+            ollama_messages.append(h)
+        ollama_messages.append({"role": "user", "content": req.message})
+
+        ollama_url = f"{OLLAMA_BASE_URL}/api/chat"
+        resp = requests.post(
+            ollama_url,
+            json={"model": req.model_name, "messages": ollama_messages, "stream": False},
+            timeout=120
+        )
+        resp.raise_for_status()
+        llm_reply = resp.json()["message"]["content"].strip()
+
+        # 3. Check if the LLM wants to call a tool
+        tool_result_text = None
+        tool_used = False
+        tool_error_text = None
+        workflow_id = None
+
+        for line in llm_reply.splitlines():
+            stripped = line.strip()
+            if stripped.startswith('{"call_tool"'):
+                try:
+                    tool_used = True
+                    call_data = _json.loads(stripped)
+                    tool_name = call_data.get("call_tool")
+                    tool_args = call_data.get("args", {})
+                    mcp_result = await mcp_client.call_tool(tool_name, tool_args)
+                    
+                    if mcp_result.isError:
+                         tool_error_text = f"Tool '{tool_name}' returned an ERROR: {mcp_result.content}"
+                    elif mcp_result.content:
+                        tool_result_text = "\n".join(
+                            c.text for c in mcp_result.content if hasattr(c, "text")
+                        )
+                        # Attempt to extract workflow_id if it's a JSON response
+                        try:
+                            for c in mcp_result.content:
+                                if hasattr(c, "text"):
+                                    parsed = _json.loads(c.text)
+                                    if "workflow_id" in parsed:
+                                        workflow_id = parsed["workflow_id"]
+                        except Exception:
+                            pass
+                    break
+                except Exception as e:
+                    tool_error_text = f"Failed to execute tool call. Error: {str(e)}. Make sure you are using a tool name exactly from the provided list."
+                    break
+
+        final_response = llm_reply
+        if tool_result_text or tool_error_text:
+            # Feed the tool result (or error) back to the LLM for a final natural-language response
+            follow_up_messages = ollama_messages + [
+                {"role": "assistant", "content": llm_reply}
+            ]
+            
+            if tool_error_text:
+                 follow_up_messages.append({
+                     "role": "user", 
+                     "content": f"Your tool call failed:\n{tool_error_text}\n\nPlease correct your approach or answer based on what you already know without the tool."
+                 })
+            else:
+                 follow_up_messages.append({
+                     "role": "user", 
+                     "content": f"Tool result:\n{tool_result_text}\n\nNow summarize this for me clearly."
+                 })
+                 
+            follow_resp = requests.post(
+                ollama_url,
+                json={"model": req.model_name, "messages": follow_up_messages, "stream": False},
+                timeout=120
+            )
+            follow_resp.raise_for_status()
+            final_response = follow_resp.json()["message"]["content"].strip()
+
+        return {
+            "response": final_response,
+            "tool_used": tool_used,
+            "workflow_id": workflow_id
+        }
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    await mcp_client.cleanup()
 
 if __name__ == "__main__":
     uvicorn.run("api:app", host="127.0.0.1", port=8000, reload=True)

@@ -1,7 +1,24 @@
 :root {
+    --bg-color: #f8fafc;
+    --sidebar-bg: rgba(255, 255, 255, 0.9);
+    --panel-bg: #ffffff;
+    --surface-hover: rgba(0, 0, 0, 0.05);
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --border: rgba(226, 232, 240, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    --leader-color: #f97316;
+    --leader-bg: rgba(249, 115, 22, 0.1);
+}
+
+[data-theme="dark"] {
     --bg-color: #0d1117;
     --sidebar-bg: rgba(22, 27, 34, 0.7);
     --panel-bg: rgba(33, 38, 45, 0.6);
+    --surface-hover: rgba(255, 255, 255, 0.05);
     --text-primary: #f0f6fc;
     --text-secondary: #8b949e;
     --accent: #58a6ff;
@@ -13,6 +30,29 @@
     --leader-bg: rgba(247, 129, 102, 0.1);
 }
 
+.theme-toggle {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 18px;
+    margin-left: 16px;
+}
+
+.theme-toggle:hover {
+    background: var(--border);
+    transform: scale(1.05);
+}
+
+
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -20,13 +60,12 @@
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-color);
     color: var(--text-primary);
     overflow: hidden;
-    /* Stop global scrolling, handled by grid areas */
-    background-image: radial-gradient(circle at top right, rgba(88, 166, 255, 0.05), transparent 40%),
-        radial-gradient(circle at bottom left, rgba(247, 129, 102, 0.05), transparent 40%);
+    background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.05), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(249, 115, 22, 0.05), transparent 40%);
 }
 
 /* Base App Layout */
@@ -60,13 +99,21 @@ body {
 
 .nav-tab:hover {
     color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-hover);
 }
 
 .nav-tab.active {
     color: var(--accent);
     border-bottom-color: var(--accent);
+    background: var(--accent-hover);
+    opacity: 0.1;
+    /* Restore previous active tab semi-transparency */
+}
+
+/* Fix for active state opacity mixup */
+.nav-tab.active {
     background: rgba(88, 166, 255, 0.1);
+    border-bottom: 2px solid var(--accent);
 }
 
 .app-container {
@@ -98,11 +145,11 @@ body {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    overflow-y: auto;
+    overflow-y: scroll;
 }
 
 .logo {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 800;
     letter-spacing: -1px;
 }
@@ -128,13 +175,14 @@ body {
 }
 
 .ollama-status-container {
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--sidebar-bg);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    box-shadow: var(--glass-shadow);
 }
 
 .ollama-status-header {
@@ -163,21 +211,23 @@ body {
     flex-direction: column;
     gap: 8px;
     max-height: 250px;
-    overflow-y: auto;
+    overflow-y: scroll;
     padding-right: 8px;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(128, 128, 128, 0.1);
+    border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: rgba(128, 128, 128, 0.4);
     border-radius: 4px;
 }
 
@@ -191,7 +241,7 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--panel-bg);
     border-radius: 8px;
     border: 1px solid var(--border);
     cursor: pointer;
@@ -209,11 +259,13 @@ body {
 }
 
 .score-badge {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--bg-color);
     padding: 2px 6px;
     border-radius: 4px;
     font-size: 12px;
     font-family: 'JetBrains Mono', monospace;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
 }
 
 .model-item.selected .score-badge {
@@ -225,7 +277,7 @@ body {
 /* Inputs */
 .glass-input {
     width: 100%;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--panel-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 12px;
@@ -233,7 +285,7 @@ body {
     font-family: inherit;
     font-size: 14px;
     outline: none;
-    transition: border-color 0.2s;
+    transition: all 0.2s;
     margin-bottom: 8px;
 }
 
@@ -296,13 +348,13 @@ textarea.glass-input {
 .chat-input-inner {
     display: flex;
     gap: 12px;
-    background: rgba(33, 38, 45, 0.8);
+    background: var(--panel-bg);
     backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 12px;
     width: 100%;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--glass-shadow);
 }
 
 .chat-input-wrapper textarea {
@@ -367,7 +419,7 @@ textarea.glass-input {
 }
 
 .chat-message.user .msg-content {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(37, 99, 235, 0.05);
 }
 
 .citations-panel {
@@ -443,6 +495,7 @@ textarea.glass-input {
     border-top: 1px solid var(--border);
     font-family: 'JetBrains Mono', monospace;
     line-height: 1.5;
+    background: var(--bg-color);
 }
 
 .rag-tier.tier-1 summary {
@@ -510,6 +563,7 @@ textarea.glass-input {
     display: flex;
     flex-direction: column;
     height: 100%;
+    min-height: 0;
     position: relative;
 }
 
@@ -575,7 +629,8 @@ textarea.glass-input {
 /* Debate Feed */
 .debate-feed {
     flex: 1;
-    overflow-y: auto;
+    min-height: 0;
+    overflow-y: scroll;
     padding: 32px;
     display: flex;
     flex-direction: column;
@@ -687,7 +742,7 @@ textarea.glass-input {
 .md-content {
     font-size: 15px;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--text-primary);
 }
 
 .md-content h1,
@@ -796,6 +851,62 @@ textarea.glass-input {
 .consensus-card {
     background: linear-gradient(135deg, rgba(33, 38, 45, 0.9), rgba(247, 129, 102, 0.15));
     border: 1px solid var(--leader-color);
+}
+
+/* Telemetry Dashboard */
+.metrics-dashboard {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.metric-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    box-shadow: var(--glass-shadow);
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.metric-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.metric-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.color-time {
+    color: #58a6ff;
+}
+
+.color-tps {
+    color: #3fb950;
+}
+
+.color-ram {
+    color: #d2a8ff;
+}
+
+.color-vram {
+    color: #f85149;
 }
 
 .consensus-card .md-content h3 {
